@@ -246,6 +246,18 @@ Taneth("FurC:Lib", function()
       assert.is_true(atRequires < atNote, line)
     end)
 
+    it("a crown offer shows a free-text note as a remark, not as another offer", function()
+      local text = "Not currently in game."
+      local record = {
+        source = { type = src.EDITOR, note = text },
+        cost = { currency = CURT_CROWNS, amount = 450 },
+      }
+      local line = FurC.SourceFormat.Strip(FurC.SourceFormat.FormatRecord(record, 151878))
+      assert.is_true(line:find(text, 1, true) ~= nil, line)
+      assert.is_true(line:find(GetString(SI_FURC_SRC_EDITOR), 1, true) ~= nil, line)
+      assert.is_nil(line:find(" + ", 1, true), line)
+    end)
+
     it("a collection container says how many furnishings it holds", function()
       FurC.EnsureDB(true)
       for containerId, collection in pairs(FurC.BookCollections or {}) do

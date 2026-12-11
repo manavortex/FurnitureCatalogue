@@ -525,22 +525,25 @@ local function renderCrownOffer(record)
   if source.houses then
     parts[#parts + 1] = formatHouses(source.houses)
   end
-  -- a house purchase with no house named
-  if source.note then
-    parts[#parts + 1] = GetString(source.note)
-  end
   -- the row is not a crown-store offer at all (crafted, levelup reward)
   if source.category then
     parts[#parts + 1] = fmtGeneric(GetString(source.category))
   end
+
+  local tags = {}
+  if source.type == src.EDITOR then
+    tags[#tags + 1] = strEditor
+  end
+  -- a string id or free text
+  local note = source.note and resolveNote(source.note) or ""
+  if note ~= "" then
+    tags[#tags + 1] = note
+  end
   if #parts == 0 then
-    if source.type == src.EDITOR then
-      return strEditor
-    end
-    return emptyString
+    return #tags > 0 and table.concat(tags, ", ") or emptyString
   end
   local text = table.concat(parts, SOURCE_SEPARATOR)
-  return source.type == src.EDITOR and sFormat(strEditorTag, text, strEditor) or text
+  return #tags > 0 and sFormat(strEditorTag, text, table.concat(tags, ", ")) or text
 end
 
 local LUXURY_DATE = "(%d+)-(%d+)-(%d+)"
