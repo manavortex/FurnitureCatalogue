@@ -220,7 +220,9 @@ function this.RefreshCurrentTab()
   end
 end
 
+-- Keep the seven tabs within the 772px bar at minimum window width.
 local TAB_WIDTH = 112
+local DUMP_TAB_WIDTH = 72
 local TAB_HEIGHT = 26
 local TAB_GAP = 4
 local function buildTabButtons()
@@ -233,7 +235,7 @@ local function buildTabButtons()
     local entry = dashboard.panels[id]
     local btn = dashboard.buttons[id]
       or WINDOW_MANAGER:CreateControlFromVirtual("FurCDevControl_Tab_" .. id, bar, "ZO_DefaultButton")
-    btn:SetDimensions(TAB_WIDTH, TAB_HEIGHT)
+    btn:SetDimensions(id == "dump" and DUMP_TAB_WIDTH or TAB_WIDTH, TAB_HEIGHT)
     btn:SetText(entry.label)
     btn:ClearAnchors()
     if predecessor then
@@ -283,7 +285,7 @@ function this.RefreshHeader()
 end
 
 -------------------------
--- Search tabs (Achievements, Zones, Houses)
+-- Search tabs
 -------------------------
 
 local ROW_HEIGHT = 24
@@ -300,7 +302,37 @@ local function houseChatText(m)
   return table.concat(parts, " ")
 end
 
+local MAX_CRATE_ID = 1000
+local crateNames
+local function ensureCrates()
+  if crateNames then
+    return
+  end
+  crateNames = {}
+  for id = 1, MAX_CRATE_ID do
+    local name = this.Internal.FormatName(GetCrownCrateName(id))
+    if name ~= "" then
+      crateNames[id] = name
+    end
+  end
+end
+
 local searchTabs = {
+  crates = {
+    list = "FurCDevControl_CratesList",
+    pager = "FurCDevControl_CratesPager",
+    search = "FurCDevControl_CratesSearch",
+    ensure = ensureCrates,
+    source = function()
+      return crateNames
+    end,
+    terms = function(m)
+      return m.id .. " " .. m.name
+    end,
+    rows = {},
+    matches = {},
+    page = 1,
+  },
   achievements = {
     list = "FurCDevControl_AchievementsList",
     pager = "FurCDevControl_AchievementsPager",
@@ -669,6 +701,7 @@ function this.InitDashboard()
   this.RegisterTab("quests", "Quests", FurCDevControl_Quests, refreshSearchTab("quests"))
   this.RegisterTab("zones", "Zones", FurCDevControl_Zones, refreshSearchTab("zones"))
   this.RegisterTab("houses", "Houses", FurCDevControl_Houses, refreshSearchTab("houses"))
+  this.RegisterTab("crates", "Crown Crates", FurCDevControl_Crates, refreshSearchTab("crates"))
   if this.BuildDiscoveryTab then
     this.BuildDiscoveryTab()
   end
@@ -680,6 +713,7 @@ function this.InitDashboard()
   buildPager("quests")
   buildPager("zones")
   buildPager("houses")
+  buildPager("crates")
   this.ClearTabs() -- Start neutral: no tab active
   this.InitHeader()
 end

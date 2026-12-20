@@ -187,6 +187,39 @@
                   </Controls>
                 </Control>
 
+                <!-- Crown Crates tab: search by ID or name, click to append to scratchpad -->
+                <Control name="FurCDevControl_Crates" hidden="true">
+                  <AnchorFill />
+                  <Controls>
+                    <Backdrop name="$(parent)_SearchBg" inherits="ZO_DefaultBackdrop">
+                      <Dimensions y="30" />
+                      <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="TOPLEFT"
+                        offsetX="0" offsetY="0" />
+                      <Anchor point="TOPRIGHT" relativeTo="$(parent)" relativePoint="TOPRIGHT"
+                        offsetX="0" offsetY="0" />
+                      <Controls>
+                        <EditBox name="FurCDevControl_CratesSearch"
+                          inherits="ZO_DefaultEditForBackdrop">
+                          <OnTextChanged>FurCDev.OnSearch(self, "crates")</OnTextChanged>
+                        </EditBox>
+                      </Controls>
+                    </Backdrop>
+                    <Control name="FurCDevControl_CratesPager">
+                      <Dimensions y="26" />
+                      <Anchor point="BOTTOMLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT"
+                        offsetX="0" offsetY="0" />
+                      <Anchor point="BOTTOMRIGHT" relativeTo="$(parent)" relativePoint="BOTTOMRIGHT"
+                        offsetX="0" offsetY="0" />
+                    </Control>
+                    <Control name="FurCDevControl_CratesList" inherits="ZO_ScrollContainer">
+                      <Anchor point="TOPLEFT" relativeTo="$(parent)_SearchBg"
+                        relativePoint="BOTTOMLEFT" offsetX="0" offsetY="6" />
+                      <Anchor point="BOTTOMRIGHT" relativeTo="FurCDevControl_CratesPager"
+                        relativePoint="TOPRIGHT" offsetX="0" offsetY="-4" />
+                    </Control>
+                  </Controls>
+                </Control>
+
                 <!-- Quests tab: search by name, click to append to scratchpad -->
                 <Control name="FurCDevControl_Quests" hidden="true">
                   <AnchorFill />

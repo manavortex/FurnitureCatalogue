@@ -154,6 +154,33 @@ assert(header:find("Catalogue: failed", 1, true))
 FurCDev.SetScanSummary("Scanning IDs: 250 / 1000")
 assert(header:find("Scanning IDs: 250 / 1000", 1, true))
 
+local crateCalls = 0
+local firstCrate, laterCrate = 4, 137
+function GetCrownCrateName(id)
+  crateCalls = crateCalls + 1
+  if id == firstCrate then
+    return "Test Crate"
+  elseif id == laterCrate then
+    return "|c00ff00élan^m|r"
+  elseif id < laterCrate then
+    return ""
+  end
+end
+FurCDev.InitDashboard()
+assert(crateCalls == 0)
+FurCDev.SelectTab("crates")
+assert(header:find("Crown Crates: 2 / 2 matches", 1, true), header)
+local scanned = crateCalls
+for _, query in ipairs({ "ÉLAN", tostring(laterCrate) }) do
+  FurCDev.OnSearch({
+    GetText = function()
+      return query
+    end,
+  }, "crates")
+  assert(header:find("Crown Crates: 1 / 2 matches", 1, true), header)
+end
+assert(crateCalls == scanned, "filtering should reuse the crate list")
+
 dofile("FurnitureCatalogue_DevUtility/Dump.lua")
 local shown
 FurCDev.textbox = {
@@ -204,4 +231,4 @@ assert(names.crafts[120000] == 6 and NonContiguousCount(names.crafts) == 1)
 assert(names.categories[2] == "Дом" and names.categories[135] == nil)
 assert(names.themes[0] == "森" and names.themes[1] == nil and names.themes[2] == "Дом")
 assert(names.items[120000] == "Stuhl" and names.items[130000] == "Skizze: Stuhl")
-print("Dashboard checks passed: formatted names, names dump and lifecycle-driven header.")
+print("Dashboard checks passed: formatted names, crate search, names dump and lifecycle-driven header.")
