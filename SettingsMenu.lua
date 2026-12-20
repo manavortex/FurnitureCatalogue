@@ -266,17 +266,7 @@ function FurC.CreateSettings(savedVars, defaults)
           end,
           func = function()
             furcInternal.InvalidateCharacters()
-            FurC.RefreshCharacterChoices()
-            if FurC_DefaultCharDropdown then
-              FurC_DefaultCharDropdown:UpdateChoices(
-                FurC.DropdownData.ChoicesCharacter,
-                nil,
-                FurC.DropdownData.TooltipsCharacter
-              )
-            end
-            if FurC.RefreshCharacterDropdown then
-              FurC.RefreshCharacterDropdown()
-            end
+            FurC.RefreshCharacterDropdown()
           end,
         },
         { -- dropdown: default version

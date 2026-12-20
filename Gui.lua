@@ -910,13 +910,10 @@ local function createGui()
   setupStaticTooltips()
   FurC.RefreshCharacterDropdown = function()
     createInventoryDropdown("Character")
-    -- keep the settings default char dropdown in sync
-    if FurC_DefaultCharDropdown then
-      FurC_DefaultCharDropdown:UpdateChoices(
-        FurC.DropdownData.ChoicesCharacter,
-        nil,
-        FurC.DropdownData.TooltipsCharacter
-      )
+    -- LCK can finish scanning before LibAddonMenu creates the settings control
+    local dropdown = rawget(_G, "FurC_DefaultCharDropdown")
+    if dropdown then
+      dropdown:UpdateChoices(FurC.DropdownData.ChoicesCharacter, nil, FurC.DropdownData.TooltipsCharacter)
     end
   end
   -- Lists.lua calls this whenever a list is created, renamed or deleted

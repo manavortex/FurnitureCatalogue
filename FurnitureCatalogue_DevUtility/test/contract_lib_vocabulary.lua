@@ -262,6 +262,8 @@ Taneth("FurC:Lib", function()
             local resolves = (tag == "npc" and npcs[value])
               or (tag == "npcClass" and npcClasses[value])
               or (tag == "npcGroup" and npcGroups[value])
+              or (tag == "zone" and zones[value])
+              or (tag == "craft" and type(value) == "number" and value > 0 and (GetCraftingSkillName(value) or "") ~= "")
               or (tag == "item" and type(value) == "number")
             if not resolves then
               problems[#problems + 1] = string.format(
@@ -271,7 +273,7 @@ Taneth("FurC:Lib", function()
                 tostring(value)
               )
             end
-          else
+          elseif type(element) ~= "string" or element == "" or element:find("^SI_") then
             problems[#problems + 1] = string.format("item %d: note holds a %s", found.item, type(element))
           end
         end

@@ -90,6 +90,7 @@ local function name_api(name)
   end
 end
 for _, name in ipairs({
+  "GetCraftingSkillName",
   "GetCrownCrateName",
   "GetSkillLineNameById",
   "GetCollectibleName",
