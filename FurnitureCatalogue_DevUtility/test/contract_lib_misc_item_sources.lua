@@ -119,11 +119,14 @@ Taneth("FurC:Lib", function()
         if type(row) == "table" and row.location ~= nil then
           local line = addonLine(found.itemId, found.source)
           local zoneName = constants.Resolvers.Zone(row.location)
+          -- A zone paired with a place or another zone uses its bare name.
+          local bare = FurC.SourceFormat.Strip(zoneName, FurC.SourceFormat.STRIP_CONTROL)
           assert.is_not_nil(line, string.format("row %s reaches no line", found.itemId))
-          assert.is_true(
-            line:find(zoneName, 1, true) ~= nil,
-            string.format("row %s renders %q, which does not name %s", found.itemId, line, zoneName)
-          )
+          if
+            bare == "" or not (line:find(bare, 1, true) or line:find(FurCDev.Test.singleLocation(zoneName), 1, true))
+          then
+            assert.fail(string.format("row %s renders %q, which does not name %s", found.itemId, line, zoneName))
+          end
           checked = checked + 1
         end
       end

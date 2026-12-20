@@ -142,7 +142,9 @@ Taneth("FurC:Lib", function()
         end
         local umlaut = FurC.SourceFormat.FormatMaterials(craftable, entry, true)
         GLOBALS.GetItemLinkName = itemName
-        assert.is_true(umlaut:find("Molybdän-Barren", 1, true) ~= nil, umlaut)
+        if not umlaut:find("Molybdän-Barren", 1, true) then
+          assert.fail("Expected Molybdän-Barren in " .. umlaut)
+        end
 
         -- an entry that names no recipe at all says so rather than rendering an empty list
         assert.equals(FurC.SourceFormat.NoMaterials, FurC.SourceFormat.FormatMaterials(craftable, {}))

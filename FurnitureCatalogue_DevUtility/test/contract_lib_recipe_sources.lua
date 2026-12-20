@@ -100,11 +100,12 @@ Taneth("FurC:Lib", function()
       end
     end
 
-    it("list a rumour recipe under its furnishing, with the blueprint", function()
+    it("list a rumour under its furnishing and only expose a blueprint this client resolves", function()
       assert.is_not_nil(rumourBlueprint)
       local entry = api.GetEntry(rumourFurnishing)
       assert.is_true(entry.sources[src.RUMOUR])
-      assert.equals(rumourBlueprint, entry.blueprint)
+      local _, clientBlueprint = build.ResolveRecipe(rumourBlueprint)
+      assert.equals(clientBlueprint, entry.blueprint)
       assert.equals(rumourFurnishing, api.GetEntry(rumourBlueprint).id)
       assert.is_nil(lib.Internal.DB[rumourBlueprint])
     end)

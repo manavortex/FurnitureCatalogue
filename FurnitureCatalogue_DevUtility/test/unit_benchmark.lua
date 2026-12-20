@@ -20,10 +20,15 @@ Taneth("FurC:Unit", function()
     globals.RecordScriptProfilerUserEvent = function(label)
       seen[#seen + 1] = (tostring(label):gsub("^furcbench|", ""))
     end
-    for _, step in ipairs(steps) do
-      step.fn()
-    end
+    local ok, err = pcall(function()
+      for _, step in ipairs(steps) do
+        step.fn()
+      end
+    end)
     globals.RecordScriptProfilerUserEvent = previous
+    if not ok then
+      error(err, 0)
+    end
     return seen
   end
 
@@ -149,37 +154,39 @@ Taneth("FurC:Unit", function()
 
   describe("benchmark scroll scenario", function()
     -- The scroll path itself is GUI: it needs line controls, a slider and a redraw
-    local holder, savedScroll, savedUpdate
-
-    local function fakeGui(rows, pageSize)
-      holder = FurCGui_ListHolder
-      holder.dataLines = {}
-      for i = 1, rows do
-        holder.dataLines[i] = { itemId = i }
-      end
-      holder.maxLines = pageSize
-      holder.dataOffset = 0
-
-      savedScroll, savedUpdate = FurC.GuiOnScroll, FurC.UpdateInventoryScroll
-      FurC.UpdateInventoryScroll = function() end
-      FurC.GuiOnScroll = function(_, delta) -- as GuiXmlBridge does it: negative delta scrolls down
-        local value = holder.dataOffset - delta
-        local total = #holder.dataLines - holder.maxLines
-        holder.dataOffset = math.max(0, math.min(value, total))
-      end
-    end
-
-    local function restoreGui()
-      FurC.GuiOnScroll, FurC.UpdateInventoryScroll = savedScroll, savedUpdate
-      holder.dataLines, holder.maxLines, holder.dataOffset = nil, nil, nil
-    end
-
     local function scrollScenario()
       for _, scenario in ipairs(scenarios()) do
         if scenario.label:find("scroll") then
           return scenario
         end
       end
+    end
+
+    local function scrollMarkers(rows, pageSize)
+      local scenario = scrollScenario()
+      assert.is_true(scenario ~= nil, "no scroll scenario")
+      local holder = FurCGui_ListHolder
+      local lines, maxLines, offset = holder.dataLines, holder.maxLines, holder.dataOffset
+      local savedScroll, savedUpdate = FurC.GuiOnScroll, FurC.UpdateInventoryScroll
+      holder.dataLines = {}
+      for i = 1, rows do
+        holder.dataLines[i] = { itemId = i }
+      end
+      holder.maxLines, holder.dataOffset = pageSize, 0
+      FurC.UpdateInventoryScroll = function() end
+      FurC.GuiOnScroll = function(_, delta)
+        holder.dataOffset = math.max(0, math.min(holder.dataOffset - delta, rows - pageSize))
+      end
+
+      local ok, labels = pcall(function()
+        return markersOf(scenario.steps())
+      end)
+      FurC.GuiOnScroll, FurC.UpdateInventoryScroll = savedScroll, savedUpdate
+      holder.dataLines, holder.maxLines, holder.dataOffset = lines, maxLines, offset
+      if not ok then
+        error(labels, 0)
+      end
+      return labels
     end
 
     it("exists, and is not the last scenario", function()
@@ -195,11 +202,7 @@ Taneth("FurC:Unit", function()
     end)
 
     it("steps a full list by whole pages, marking each one", function()
-      fakeGui(2000, 40)
-      local scenario = scrollScenario()
-      assert.is_true(scenario ~= nil, "no scroll scenario")
-      local labels = markersOf(scenario.steps())
-      restoreGui()
+      local labels = scrollMarkers(2000, 40)
 
       local offsets = {}
       for _, label in ipairs(labels) do
@@ -216,11 +219,7 @@ Taneth("FurC:Unit", function()
     end)
 
     it("says the list ran out instead of reading as a fast page", function()
-      fakeGui(50, 40) -- one page and a bit: the second step has nowhere to go
-      local scenario = scrollScenario()
-      assert.is_true(scenario ~= nil, "no scroll scenario")
-      local labels = markersOf(scenario.steps())
-      restoreGui()
+      local labels = scrollMarkers(50, 40)
 
       assert.is_true(firstMatching(labels, "SKIPPED list%-exhausted") ~= nil, table.concat(labels, " / "))
     end)

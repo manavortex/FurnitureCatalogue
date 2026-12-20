@@ -94,6 +94,11 @@ function Test.link(id)
   return string.format("|H1:item:%d:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0:0|h|h", id)
 end
 
+function Test.singleLocation(name)
+  local tagged = name:find("^", 1, true) and name or (name .. "^N")
+  return zo_strformat("<<Al:1>>", tagged)
+end
+
 --- Count FurC.DB to check if scan ran at all
 function Test.dbSize()
   return count(FurC.DB)
