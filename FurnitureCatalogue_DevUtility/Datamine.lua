@@ -461,7 +461,7 @@ function this.DetectDeleted()
       add(id)
       add(entry and entry.blueprint)
     end
-    local generated = LFCGeneratedDatabase
+    local generated = LFC.Internal.GeneratedDatabase
     for blueprint in pairs(type(generated) == "table" and generated.blueprints or {}) do
       add(blueprint)
     end

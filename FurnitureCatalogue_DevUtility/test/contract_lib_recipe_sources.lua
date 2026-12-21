@@ -69,7 +69,7 @@ Taneth("FurC:Lib", function()
   -- An item the game knows never disappears: without a blueprint or a source it is still a rumour
   describe("rumours and blueprints this client does not have", function()
     local lib = LibFurnitureCatalogue
-    local build, data = lib.Internal.Build, LFCGeneratedDatabase
+    local build, data = lib.Internal.Build, lib.Internal.GeneratedDatabase
 
     -- rebuild while this client lacks the given blueprints, then rebuild the real catalogue
     local function withoutBlueprints(dead, check)

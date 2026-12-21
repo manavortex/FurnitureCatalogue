@@ -270,8 +270,9 @@ FURC_TEST_RESULT_OFFSET = 500000
 
 local recipeIds
 local function isRecipeId(itemId)
-  if LFCGeneratedDatabase then
-    return LFCGeneratedDatabase.blueprints[itemId] ~= nil
+  local database = LibFurnitureCatalogue and LibFurnitureCatalogue.Internal.GeneratedDatabase
+  if database then
+    return database.blueprints[itemId] ~= nil
   end
   if nil == itemId then
     return false
@@ -313,8 +314,9 @@ end
 
 _G.GetItemLinkRecipeResultItemLink = function(link)
   local itemId = link_id(link)
-  if LFCGeneratedDatabase then
-    local result = LFCGeneratedDatabase.blueprints[itemId]
+  local database = LibFurnitureCatalogue and LibFurnitureCatalogue.Internal.GeneratedDatabase
+  if database then
+    local result = database.blueprints[itemId]
     return result and result ~= 0 and make_link(result) or ""
   end
   if not isRecipeId(itemId) then
