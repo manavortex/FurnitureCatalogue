@@ -118,7 +118,20 @@ Taneth("FurC:Lib", function()
       assert.same({}, stale)
     end)
 
-    local function isGlobalInit(line)
+    local function isNamespaceBinding(line, file)
+      if line:match("^%s*local%s+FurC%s*=%s*FurC%s*$") then
+        return true
+      end
+      if file == "LibFurnitureCatalogue.lua" then
+        -- string passed to rawget has already been stripped
+        if
+          line:match("^%s*local%s+FurC%s*=%s*rawget%(_G,%s*%)%s*or%s*{%s*}%s*$")
+          or line:match("^%s*_G%.FurC%s*=%s*FurC%s*$")
+        then
+          return true
+        end
+      end
+      -- Older library releases initialised namespace in several files
       return line:match("^%s*local%s+FurC%s*=%s*FurC%s*or%s*{%s*}%s*$") ~= nil
         or line:match("^%s*FurC%s*=%s*FurC%s*or%s*{%s*}%s*$") ~= nil
     end
@@ -136,9 +149,11 @@ Taneth("FurC:Lib", function()
           local n = 0
           for line in (stripStrings(stripComments(src)) .. "\n"):gmatch("([^\n]*)\n") do
             n = n + 1
-            for suffix in line:gmatch("%f[%w]FurC(%.?[%w_]*)") do
+            -- Check the local FC alias against the same allowlist as the global FurC
+            local normalized = line:gsub("%f[%w_]FC%f[^%w_]", "FurC")
+            for suffix in normalized:gmatch("%f[%w_]FurC(%.?[%w_]*)") do
               local name = suffix:match("^%.([%w_]+)$")
-              local ok = (name and LIB_OWNED[name]) or (suffix == "" and isGlobalInit(line))
+              local ok = (name and LIB_OWNED[name]) or (suffix == "" and isNamespaceBinding(normalized, rel))
               if not ok then
                 violations[#violations + 1] = rel .. ":" .. n .. ": " .. line:gsub("^%s+", "")
                 break
