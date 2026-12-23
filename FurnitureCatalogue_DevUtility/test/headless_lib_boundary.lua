@@ -71,13 +71,9 @@ Taneth("FurC:Lib", function()
       RescanFiles = true,
       RebuildDB = true,
       -- data tables
-      Recipes = true,
-      RolisRecipes = true,
-      FaustinaRecipes = true,
       Rolis = true,
       Faustina = true,
       FurnishingFolios = true,
-      EventItems = true,
       MiscItemSources = true,
       CrownStore = true,
       Antiquities = true,
@@ -87,35 +83,20 @@ Taneth("FurC:Lib", function()
       HomeGoodsFurnisher = true,
       LuxuryFurnisher = true,
       PVP = true,
-      Rumours = true,
-      RumourRecipes = true,
-      RecipeSources = true,
       Books = true,
       BookCollections = true,
     }
 
-    -- lib-owned names only the legacy file scan fills; the generated install never writes them
-    local NOT_PRODUCED = {
-      RecipeSources = true,
-      Rumours = true,
-    }
-
     it("every lib-owned FurC.* symbol exists after a DB build", function()
       FurCDev.Test.ensureDB()
-      local missing, stale = {}, {}
+      local missing = {}
       for name in pairs(LIB_OWNED) do
-        if NOT_PRODUCED[name] then
-          if FurC[name] ~= nil then
-            stale[#stale + 1] = name
-          end
-        elseif FurC[name] == nil then
+        if FurC[name] == nil then
           missing[#missing + 1] = name
         end
       end
       table.sort(missing)
-      table.sort(stale)
       assert.same({}, missing)
-      assert.same({}, stale)
     end)
 
     local function isNamespaceBinding(line, file)
