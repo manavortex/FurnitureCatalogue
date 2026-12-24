@@ -57,7 +57,6 @@ Taneth("FurC:Lib", function()
       -- runtime + namespaces
       DB = true,
       DBQuery = true,
-      Constants = true,
       Utils = true,
       -- deprecated flat function aliases published by the lib
       GetItemLink = true,
@@ -71,18 +70,7 @@ Taneth("FurC:Lib", function()
       RescanFiles = true,
       RebuildDB = true,
       -- data tables
-      Rolis = true,
-      Faustina = true,
       FurnishingFolios = true,
-      MiscItemSources = true,
-      CrownStore = true,
-      Antiquities = true,
-      Justice = true,
-      Fishing = true,
-      AchievementVendors = true,
-      HomeGoodsFurnisher = true,
-      LuxuryFurnisher = true,
-      PVP = true,
       Books = true,
       BookCollections = true,
     }

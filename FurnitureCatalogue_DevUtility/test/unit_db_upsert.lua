@@ -5,7 +5,7 @@ if not Taneth then
 end
 
 Taneth("FurC:Unit", function()
-  local src = FurC.Constants.ItemSources
+  local src = LibFurnitureCatalogue.API.GetSourceTypes()
   -- the row stores its sources as a mask; GetEntry is what hands out the set
   local hasSource = LibFurnitureCatalogue.Internal.Build.HasSource
   -- the best-ranked source is derived on demand now; the row does not carry it

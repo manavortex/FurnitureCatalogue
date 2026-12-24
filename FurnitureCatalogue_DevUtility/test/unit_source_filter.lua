@@ -260,23 +260,15 @@ Taneth("FurC:Unit", function()
       local kept = keptBy(filters.ACHIEVEMENT)
       assert.is_true(count(kept) > 0, "the Achievement tab keeps nothing")
 
-      local gated = {}
-      for _, versionData in pairs(FurC.AchievementVendors) do
-        for _, locationData in pairs(versionData) do
-          for _, vendorData in pairs(locationData) do
-            for itemId, row in pairs(vendorData) do
-              if type(row) == "table" and row.achievement then
-                gated[itemId] = true
-              end
-            end
+      for itemId in pairs(kept) do
+        local gated = false
+        for _, record in ipairs(LibFurnitureCatalogue.API.GetSourceDetails(itemId)) do
+          if record.source.achievement then
+            gated = true
+            break
           end
         end
-      end
-      for itemId in pairs(kept) do
-        assert.is_true(
-          gated[itemId] == true,
-          string.format("item %d is shown without requiring an achievement", itemId)
-        )
+        assert.is_true(gated, string.format("item %d is shown without requiring an achievement", itemId))
       end
 
       local books = 0

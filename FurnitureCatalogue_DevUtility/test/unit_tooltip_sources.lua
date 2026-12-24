@@ -5,7 +5,7 @@ if not Taneth then
 end
 
 Taneth("FurC:Unit", function()
-  local src = FurC.Constants.ItemSources
+  local src = LibFurnitureCatalogue.API.GetSourceTypes()
 
   describe("tooltip source blacklist", function()
     local function set(hidden)

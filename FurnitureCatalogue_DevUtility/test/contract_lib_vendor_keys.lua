@@ -1,4 +1,4 @@
--- FurC.AchievementVendors key contract: every key is an id, and a location says which vocabulary it belongs to
+-- Vendor key contract: every key is an id, and a location says which vocabulary it belongs to
 
 if not Taneth then
   return
@@ -7,7 +7,6 @@ end
 Taneth("FurC:Lib", function()
   local LFC = LibFurnitureCatalogue
   local constants = LFC.Internal.Constants
-  local query = LFC.Internal.Query
 
   local function isFrom(idTable, value)
     for _, id in pairs(idTable) do
@@ -18,14 +17,16 @@ Taneth("FurC:Lib", function()
     return false
   end
 
-  ---Every row as { version, location, vendor, itemId, row }
   local function vendorRows()
     local rows = {}
-    for version, versionData in pairs(FurC.AchievementVendors) do
-      for location, locationData in pairs(versionData) do
-        for vendor, vendorData in pairs(locationData) do
-          for itemId, row in pairs(vendorData) do
-            rows[#rows + 1] = { version = version, location = location, vendor = vendor, itemId = itemId, row = row }
+    local types = constants.ItemSources
+    for _, itemId in ipairs(LFC.API.GetItemIds()) do
+      for _, record in ipairs(LFC.API.GetSourceDetails(itemId)) do
+        local row = record.source
+        if row.type == types.VENDOR or row.type == types.ACHIEVEMENT then
+          for _, placement in ipairs(row.locations or {}) do
+            local location = placement.location or placement.place
+            rows[#rows + 1] = { location = location, vendor = row.vendor, itemId = itemId, row = row }
           end
         end
       end
@@ -33,7 +34,7 @@ Taneth("FurC:Lib", function()
     return rows
   end
 
-  describe("FurC.AchievementVendors keys", function()
+  describe("Vendor keys", function()
     it("are ids from the vocabularies, and a location is a zone or a place", function()
       local rows = vendorRows()
       assert.is_true(#rows > 0, "no rows in the vendor tree")
@@ -66,8 +67,12 @@ Taneth("FurC:Lib", function()
       assert.is_true(bookCount > 0, "FurC.Books[HOMESTEAD] is empty")
 
       FurC.EnsureDB(true)
-      local mages = FurC.AchievementVendors[constants.Versioning.HOMESTEAD][constants.PlaceIds.GUILD_MAGES]
-      local stock = mages[constants.NpcIds.MAGES_MYSTIC]
+      local stock = {}
+      for _, found in ipairs(vendorRows()) do
+        if found.vendor == constants.NpcIds.MAGES_MYSTIC and found.location == constants.PlaceIds.GUILD_MAGES then
+          stock[found.itemId] = true
+        end
+      end
       for itemId in pairs(books) do
         assert.is_not_nil(stock[itemId], string.format("book %d is not in the mystic's stock", itemId))
       end

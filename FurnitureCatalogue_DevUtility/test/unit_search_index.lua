@@ -5,9 +5,10 @@ if not Taneth then
 end
 
 Taneth("FurC:Unit", function()
+  local constants = LibFurnitureCatalogue.Internal.Constants
   local index = FurC.SearchIndex
-  local npc = FurC.Constants.NPC
-  local loc = FurC.Constants.Locations
+  local npc = constants.NPC
+  local loc = constants.Locations
 
   -- strip `^xyz` control suffix, then lowercase
   local function lower(s)
@@ -40,7 +41,7 @@ Taneth("FurC:Unit", function()
     end)
 
     it("resolves a container item link to a name", function()
-      local name = index.GetItemName(FurC.Constants.Containers.NEWLIFEBOX)
+      local name = index.GetItemName(constants.Containers.NEWLIFEBOX)
       assert.equals("string", type(name))
       assert.is_true(#name > 0)
     end)
@@ -66,7 +67,7 @@ Taneth("FurC:Unit", function()
         local entry = api.GetEntry(id)
         if entry.blueprint then
           for _, record in ipairs(api.GetSourceDetails(id)) do
-            if record.source.vendor == FurC.Constants.NpcIds.FAUSTINA then
+            if record.source.vendor == constants.NpcIds.FAUSTINA then
               blueprintId = entry.blueprint
               break
             end
@@ -113,13 +114,13 @@ Taneth("FurC:Unit", function()
 
     it("names the container a book comes in, in the book's own record", function()
       FurCDev.Test.ensureDB()
-      local bc = FurC.Constants.BookContainers
+      local bc = constants.BookContainers
       local collection = FurC.BookCollections[bc.NOTHING_EYES]
-      local source = FurC.Constants.ItemSources.VENDOR
+      local source = constants.ItemSources.VENDOR
       for _, bookId in ipairs(collection.contents) do
         local named
         for _, record in ipairs(LibFurnitureCatalogue.API.GetSourceDetails(bookId)) do
-          if record.source.type == source or record.source.type == FurC.Constants.ItemSources.ACHIEVEMENT then
+          if record.source.type == source or record.source.type == constants.ItemSources.ACHIEVEMENT then
             named = record.source.partOf
           end
         end
@@ -129,13 +130,7 @@ Taneth("FurC:Unit", function()
 
     it("indexes luxury furnishings under the luxury vendor and Coldharbour", function()
       FurCDev.Test.ensureDB()
-      local itemId
-      for _, luxItems in pairs(FurC.LuxuryFurnisher) do
-        itemId = next(luxItems) -- some versions have no lux
-        if itemId then
-          break
-        end
-      end
+      local itemId = FurCDev.Test.dataset().luxItem
       assert.is_not_nil(itemId)
 
       local terms = index.GetTerms(itemId)

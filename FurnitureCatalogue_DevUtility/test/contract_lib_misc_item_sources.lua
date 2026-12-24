@@ -1,4 +1,4 @@
--- FurC.MiscItemSources data contract: rows should have records of ids, not formatted text
+-- Miscellaneous source data contract: rows should have records of ids, not formatted text
 
 if not Taneth then
   return
@@ -7,7 +7,6 @@ end
 Taneth("FurC:Lib", function()
   local LFC = LibFurnitureCatalogue
   local constants = LFC.Internal.Constants
-  local query = LFC.Internal.Query
   local src = constants.ItemSources
 
   local OWNED = {
@@ -41,25 +40,23 @@ Taneth("FurC:Lib", function()
     return nil
   end
 
-  ---Every row this file owns, as { version, source, itemId, row }
   local function ownedRows()
     local rows = {}
-    for version, versionData in pairs(FurC.MiscItemSources) do
-      for source, bucket in pairs(versionData) do
+    for _, itemId in ipairs(LFC.API.GetItemIds()) do
+      for _, record in ipairs(LFC.API.GetSourceDetails(itemId)) do
+        local source = record.source.type
         if OWNED[source] then
-          for itemId, row in pairs(bucket) do
-            rows[#rows + 1] = { version = version, source = source, itemId = itemId, row = row }
-          end
+          rows[#rows + 1] = { source = source, itemId = itemId, row = record.source, cost = record.cost }
         end
       end
     end
     return rows
   end
 
-  describe("FurC.MiscItemSources rows", function()
+  describe("Miscellaneous source rows", function()
     it("are records, not formatted source lines", function()
       local rows = ownedRows()
-      assert.is_true(#rows > 0, "no rows in the buckets this file owns")
+      assert.is_true(#rows > 0, "no matching miscellaneous sources")
       for _, found in ipairs(rows) do
         assert.equals(
           "table",
@@ -69,45 +66,35 @@ Taneth("FurC:Lib", function()
       end
     end)
 
-    it("carry ids from the vocabularies, and a location of exactly one kind", function()
+    it("use known IDs for zones, places and packs", function()
       for _, found in ipairs(ownedRows()) do
         local row, where = found.row, string.format("row %s", found.itemId)
-        if type(row) ~= "table" then
-        else
-          if row.location ~= nil then
-            assert.is_true(isFrom(constants.ZoneIds, row.location), where .. ": location is not a ZoneIds value")
+        for _, placement in ipairs(row.locations or {}) do
+          if placement.location then
+            assert.is_true(isFrom(constants.ZoneIds, placement.location), where .. ": unknown zone")
           end
-          if row.place ~= nil then
-            assert.is_true(isFrom(constants.PlaceIds, row.place), where .. ": place is not a PlaceIds value")
+          if placement.place then
+            assert.is_true(isFrom(constants.PlaceIds, placement.place), where .. ": unknown place")
           end
-          for _, zoneId in ipairs(row.locations or {}) do
-            assert.is_true(isFrom(constants.ZoneIds, zoneId), where .. ": locations holds a non-ZoneIds value")
+        end
+        if row.itemPack ~= nil then
+          assert.is_true(isFrom(constants.TomesPacks, row.itemPack), where .. ": itemPack is not a TomesPacks value")
+        end
+        -- a note is a string id, a literal, a `{ npc = }`-style part, or a list
+        for _, value in ipairs((type(row.note) == "table" and row.note[1] ~= nil and row.note) or { row.note }) do
+          if type(value) ~= "table" then
+            assert.is_false(isFrom(constants.ZoneIds, value), where .. ": note holds a zone id")
           end
-          -- `locations` is one source covering several zones
-          assert.is_true(row.locations == nil or row.location == nil, where .. ": has both location and locations")
-          assert.is_true(
-            row.locations == nil or row.place == nil,
-            where .. ": a place nests into one location, not into several"
-          )
-          if row.itemPack ~= nil then
-            assert.is_true(isFrom(constants.TomesPacks, row.itemPack), where .. ": itemPack is not a TomesPacks value")
+        end
+        assert.is_nil(row.text, where .. ": carries a finished sentence instead of a source")
+        for _, field in ipairs({ "quest", "reward" }) do
+          if row[field] ~= nil then
+            assert.equals("number", type(row[field]), where .. ": " .. field)
           end
-          -- a note is a string id, a literal, a `{ npc = }`-style part, or a list
-          for _, value in ipairs((type(row.note) == "table" and row.note[1] ~= nil and row.note) or { row.note }) do
-            if type(value) ~= "table" then
-              assert.is_false(isFrom(constants.ZoneIds, value), where .. ": note holds a zone id")
-            end
-          end
-          assert.is_nil(row.text, where .. ": carries a finished sentence instead of a source")
-          for _, field in ipairs({ "quest", "reward", "itemPrice" }) do
-            if row[field] ~= nil then
-              assert.equals("number", type(row[field]), where .. ": " .. field)
-            end
-          end
-          -- a price without a currency silently reads as gold
-          if row.itemPrice ~= nil then
-            assert.equals("number", type(row.currency), where .. ": itemPrice without a currency")
-          end
+        end
+        if found.cost then
+          assert.equals("number", type(found.cost.amount), where .. ": invalid amount")
+          assert.equals("number", type(found.cost.currency), where .. ": missing currency")
         end
       end
     end)
@@ -116,9 +103,10 @@ Taneth("FurC:Lib", function()
       local checked = 0
       for _, found in ipairs(ownedRows()) do
         local row = found.row
-        if type(row) == "table" and row.location ~= nil then
+        local placement = row.locations and row.locations[1]
+        if placement and placement.location then
           local line = addonLine(found.itemId, found.source)
-          local zoneName = constants.Resolvers.Zone(row.location)
+          local zoneName = constants.Resolvers.Zone(placement.location)
           -- A zone paired with a place or another zone uses its bare name.
           local bare = FurC.SourceFormat.Strip(zoneName, FurC.SourceFormat.STRIP_CONTROL)
           assert.is_not_nil(line, string.format("row %s reaches no line", found.itemId))

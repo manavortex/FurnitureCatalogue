@@ -825,7 +825,7 @@ SI_MONSTERSOCIALCLASS47 = 1066
 -- LibFurnitureCatalogue
 ----------------------------
 
----@alias FurCItemSource integer # FurC.Constants.ItemSources values
+---@alias FurCItemSource integer # Source type ID returned by LibFurnitureCatalogue.API.GetSourceTypes()
 
 ---@alias LFCDBState "uninitialized"|"building"|"ready"|"failed"
 

@@ -6,7 +6,7 @@ if not Taneth then
 end
 
 Taneth("FurC:Regression", function()
-  local src = FurC.Constants.ItemSources
+  local src = LibFurnitureCatalogue.API.GetSourceTypes()
   local hasSource = LibFurnitureCatalogue.Internal.Build.HasSource
 
   --- Every recipe the writ vendors sell (including folios)

@@ -20,15 +20,6 @@ local function count(t)
   return NonContiguousCount(t or {})
 end
 
--- version table as: version, itemsTable
-local function firstPopulatedVersion(versioned)
-  for ver, items in pairs(versioned or {}) do
-    if count(items) > 0 then
-      return ver, items
-    end
-  end
-end
-
 function Test.ensureDB()
   FurC.EnsureDB(true)
 end
@@ -44,45 +35,23 @@ function Test.dataset()
   end
 
   Test.ensureDB()
-  local db = FurC.DB
-  assert(next(db) ~= nil, "FurC.DB is empty, scan did not run")
-
+  local api = LibFurnitureCatalogue.API
+  local sources = api.GetSourceTypes()
   local DS = {}
-  for id in pairs(db or {}) do
-    if type(id) == "number" and id > 9999 then
-      DS.dbItem = id
-      break
-    end
-  end
-
-  -- the row does not carry a derived origin any more, so ask its sources
-  local build = LibFurnitureCatalogue.Internal.Build
-  local crafting = LibFurnitureCatalogue.Internal.Constants.ItemSources.CRAFTING
-  for id, arr in pairs(db or {}) do
-    if type(arr) == "table" and arr.blueprint and build.HasSource(arr.sources, crafting) then
+  for _, id in ipairs(api.GetItemIds()) do
+    local entry = api.GetEntry(id)
+    DS.dbItem = DS.dbItem or id
+    if entry.blueprint and entry.sources[sources.CRAFTING] then
       DS.craftable = id
+    end
+    if entry.sources[sources.LUXURY] then
+      DS.luxItem = id
+    end
+    if DS.craftable and DS.luxItem then
       break
     end
   end
-
-  local luxVer, luxItems = firstPopulatedVersion(FurC.LuxuryFurnisher)
-  DS.luxVersion, DS.luxItem = luxVer, luxItems and next(luxItems)
-
-  -- luxItem comes straight from the data file, this one is also guaranteed to be in the DB
-  for _, versionData in pairs(FurC.LuxuryFurnisher) do
-    for itemId in pairs(versionData) do
-      if db[itemId] then
-        DS.luxItemInDB = itemId
-        break
-      end
-    end
-    if DS.luxItemInDB then
-      break
-    end
-  end
-
-  local rolisVer, rolisItems = firstPopulatedVersion(FurC.Rolis)
-  DS.rolisVersion, DS.rolisItem = rolisVer, rolisItems and next(rolisItems)
+  assert(DS.dbItem, "catalogue is empty, scan did not run")
 
   dataset = DS
   return DS

@@ -81,17 +81,17 @@ Taneth("FurC:Lib", function()
     it("names the item and its sources", function()
       -- dbItem is whatever the DB yields first and may be crafting-only (which lists mats instead of sources).
       -- A luxury item always has a source line to print
-      local lines = run(tostring(DS.luxItemInDB))
+      local lines = run(tostring(DS.luxItem))
       assert.is_true(#lines >= 2)
       -- a hit reads "<id>: <link>", so the id is readable and the link clickable
-      assert.is_not_nil(lines[1]:find(DS.luxItemInDB .. ": ", 1, true))
+      assert.is_not_nil(lines[1]:find(DS.luxItem .. ": ", 1, true))
       assert.is_not_nil(lines[1]:find("|H", 1, true))
     end)
 
     -- an id the catalogue holds but the client cannot name: deleted from the game, or not in this client yet
     it("says when the game client does not know a catalogued item", function()
       local note = GetString(SI_FURC_CHAT_NOT_IN_CLIENT)
-      local id = DS.luxItemInDB
+      local id = DS.luxItem
       assert.is_nil(run(tostring(id))[1]:find(note, 1, true))
       local realName = GLOBALS.GetItemLinkName
       GLOBALS.GetItemLinkName = function(link)
@@ -116,7 +116,7 @@ Taneth("FurC:Lib", function()
     end)
 
     it("raw names the enums instead of numbering them", function()
-      local lines = run("raw " .. DS.luxItemInDB)
+      local lines = run("raw " .. DS.luxItem)
       assert.is_true(#lines >= 4)
       assert.is_not_nil(lines[2]:find("primary=%u%u"))
       -- a version value is a sequence position, so it is named, never numbered

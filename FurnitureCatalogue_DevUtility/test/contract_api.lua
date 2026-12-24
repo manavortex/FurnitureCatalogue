@@ -8,6 +8,7 @@ end
 local GLOBALS = _G
 
 Taneth("FurC:Lib", function()
+  local constants = LibFurnitureCatalogue.Internal.Constants
   local api = LibFurnitureCatalogue.API
   local Test = FurCDev.Test
   local DS = Test.dataset()
@@ -297,11 +298,11 @@ Taneth("FurC:Lib", function()
 
     it("GetSourceDetails returns ranked schema-shaped records", function()
       FurC.EnsureDB(true)
-      local srcEnum = FurC.Constants.ItemSources
+      local srcEnum = constants.ItemSources
 
       -- luxury items produce fully populated records
-      assert.is_not_nil(DS.luxItemInDB)
-      local records = api.GetSourceDetails(DS.luxItemInDB)
+      assert.is_not_nil(DS.luxItem)
+      local records = api.GetSourceDetails(DS.luxItem)
       assert.is_true(#records > 0)
       for _, rec in ipairs(records) do
         assert.equals("number", type(rec.source.type))
@@ -320,12 +321,12 @@ Taneth("FurC:Lib", function()
       -- id and the consumer resolves it, so the record reads the same in every
       -- client language. Asserted against the constants rather than by type, because
       -- a locale string id is a number in the client and a string under the stubs
-      assert.equals(FurC.Constants.NpcIds.LUXF, lux.source.vendor)
+      assert.equals(constants.NpcIds.LUXF, lux.source.vendor)
       -- the luxury furnisher stands in two zones, so the record states the plural
       assert.is_nil(lux.source.location)
       assert.same({
-        { location = FurC.Constants.ZoneIds.COLDH },
-        { location = FurC.Constants.ZoneIds.CRAGLORN },
+        { location = constants.ZoneIds.COLDH },
+        { location = constants.ZoneIds.CRAGLORN },
       }, lux.source.locations)
       for _, placement in ipairs(lux.source.locations) do
         assert.equals("number", type(placement.location))
@@ -340,7 +341,7 @@ Taneth("FurC:Lib", function()
 
     it("GetSourceDetails carries what a crown-store row knows", function()
       FurC.EnsureDB(true)
-      local srcEnum = FurC.Constants.ItemSources
+      local srcEnum = constants.ItemSources
 
       local function recordsFor(itemId, sourceType)
         local found = {}
@@ -363,13 +364,13 @@ Taneth("FurC:Lib", function()
       -- a crate row: the season, and no price of its own
       local crate = recordWith(224739, srcEnum.CROWN, "crate") -- Aetherean Rupture, Liminal
       assert.is_not_nil(crate)
-      assert.equals(FurC.Constants.CrownCrateIds.ANU_PAD, crate.source.crate)
+      assert.equals(constants.CrownCrateIds.ANU_PAD, crate.source.crate)
       assert.is_nil(crate.cost)
 
       -- a pack row: the pack's item id, resolvable to a link
       local pack = recordWith(224853, srcEnum.CROWN, "packs") -- A Hero Strides Forth Painting, Gold
       assert.is_not_nil(pack)
-      assert.same({ FurC.Constants.ItemPacks.DARIEN }, pack.source.packs)
+      assert.same({ constants.ItemPacks.DARIEN }, pack.source.packs)
 
       local editorRecords = recordsFor(223178, srcEnum.EDITOR) -- Worm Cult Winch, Chain
       assert.equals(1, #editorRecords)
@@ -436,7 +437,7 @@ Taneth("FurC:Lib", function()
 
       local sourceType = api.GetSourceTypes()
       assert.equals("number", type(sourceType.CROWN))
-      assert.equals(FurC.Constants.ItemSources.CROWN, sourceType.CROWN)
+      assert.equals(constants.ItemSources.CROWN, sourceType.CROWN)
       assert.is_nil(api.SourceType, "the shared enum table is still published")
 
       local entry = api.GetEntry(DS.luxItem)
